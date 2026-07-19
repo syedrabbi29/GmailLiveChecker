@@ -3,6 +3,7 @@ from flask import Flask, render_template, request, jsonify
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
@@ -14,9 +15,15 @@ def verify_gmail(email):
     chrome_options.add_argument('--no-sandbox')
     chrome_options.add_argument('--disable-dev-shm-usage')
     chrome_options.add_argument('--disable-gpu')
+    
+    # Render-এর লিনাক্স সিস্টেমের ক্রোম ব্রাউজার পাথ
     chrome_options.binary_location = "/usr/bin/chromium-browser"
     
-    driver = webdriver.Chrome(options=chrome_options)
+    # Render-এর লিনাক্স সিস্টেমে ইনস্টল হওয়া ক্রোমড্রাইভারের সুনির্দিষ্ট পাথ (এটিই সমাধান করবে)
+    service = Service(executable_path="/usr/bin/chromedriver")
+    
+    # ড্রাইভার সার্ভিস সহ ব্রাউজার স্টার্ট করা
+    driver = webdriver.Chrome(service=service, options=chrome_options)
     wait = WebDriverWait(driver, 10)
     
     try:
