@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Status Checker</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* সুন্দর এন্ট্রি অ্যানিমেশন */
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        input[type="email"] {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="email"]:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        input[type="email"]:focus + i {
+            color: #6366f1;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* লোডিং স্পিনার */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* রেজাল্ট কার্ডের স্টাইল */
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.2rem;
+            border-radius: 14px;
+            display: none;
+            text-align: left;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+            animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box.found {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        .result-box.not_found {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .result-box.warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+        }
+
+        .result-icon {
+            font-size: 1.5rem;
+        }
+
+        .result-text p strong {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Gmail Detector</h1>
+        <p class="subtitle">যেকোনো জিমেইল অ্যাকাউন্ট অ্যাক্টিভ আছে কি না তা যাচাই করুন</p>
+        
+        <div class="input-group">
+            <input type="email" id="emailInput" placeholder="example@gmail.com" required>
+            <i class="fa-regular fa-envelope"></i>
+        </div>
+        
+        <button id="checkBtn" onclick="checkGmail()">
+            <span class="btn-text">Check Account</span>
+            <div class="spinner" id="btnSpinner"></div>
+        </button>
+
+        <!-- রেজাল্ট দেখানোর বক্স -->
+        <div class="result-box" id="resultBox">
+            <div class="result-icon" id="resultIcon"></div>
+            <div class="result-text" id="resultText"></div>
+        </div>
+    </div>
+
+    <script>
+        async function checkGmail() {
+            const emailInput = document.getElementById('emailInput');
+            const checkBtn = document.getElementById('checkBtn');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const btnText = checkBtn.querySelector('.btn-text');
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+
+            const email = emailInput.value.trim();
+
+            if (!email || !email.includes('@gmail.com')) {
+                alert('অনুগ্রহ করে একটি সঠিক @gmail.com ইমেইল ইনপুট দিন!');
+                return;
+            }
+
+            // UI লোডিং স্টেট সেট করা
+            checkBtn.disabled = true;
+            btnSpinner.style.display = 'block';
+            btnText.style.opacity = '0.6';
+            resultBox.style.display = 'none';
+
+            try {
+                const response = await fetch('/check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                
+                const data = await response.json();
+
+                resultBox.className = 'result-box'; // ক্লাস রিসেট
+                resultBox.style.display = 'flex';
+
+                if (data.status === 'FOUND') {
+                    resultBox.classList.add('found');
+                    resultIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                    resultText.innerHTML = `<p>${data.message}</p><strong>${data.email}</strong>`;
+                } else if (data.status === 'NOT_FOUND') {
+                    resultBox.classList.add('not_found');
+                    resultIcon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                    resultText.innerHTML = `<p>${data.message}</p><strong>${data.email}</strong>`;
+                } else {
+                    resultBox.classList.add('warning');
+                    resultIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+                    resultText.innerHTML = `<p>${data.message}</p><strong>${data.email}</strong>`;
+                }
+
+            } catch (error) {
+                resultBox.className = 'result-box not_found';
+                resultBox.style.display = 'flex';
+                resultIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                resultText.innerHTML = `<p>সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।</p>`;
+            } finally {
+                // UI রিসেট
+                checkBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+                btnText.style.opacity = '1';
+            }
+        }
+    </script>
+</body>
+</html>
